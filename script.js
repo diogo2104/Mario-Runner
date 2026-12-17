@@ -1,92 +1,78 @@
 const mario = document.querySelector('.mario');
 const pipe = document.querySelector('.pipe');
 const cloud = document.querySelector('.cloud');
-
 const gameOver = document.querySelector('.game-over');
 const restartButton = document.querySelector('.restart');
 
-const jump = () => {
+let loop = null;
+let jumpTimer = null;
+let running = false;
 
+function jump() {
+    if (!running || jumpTimer !== null) return;
     mario.classList.add('jump');
-
-    setTimeout(() => {
-
+    jumpTimer = setTimeout(() => {
         mario.classList.remove('jump');
-
+        jumpTimer = null;
     }, 500);
 }
 
-const loop = setInterval(() => {
+function stopTimers() {
+    if (loop !== null) clearInterval(loop);
+    if (jumpTimer !== null) clearTimeout(jumpTimer);
+    loop = null;
+    jumpTimer = null;
+}
 
-    const pipePosition = pipe.offsetLeft;
-    const marioPosition = +window.getComputedStyle(mario).bottom.replace('px', '');
-    const cloudPosition = +window.getComputedStyle(cloud).left.replace('px', '');
-
-    if (pipePosition <= 100 && pipePosition > 0 && marioPosition < 60) {
-
+function tick() {
+    if (!running) return;
+    const obstacle = pipe.getBoundingClientRect();
+    const player = mario.getBoundingClientRect();
+    if (obstacle.left < player.right && obstacle.right > player.left &&
+        obstacle.top < player.bottom && obstacle.bottom > player.top) {
+        running = false;
+        stopTimers();
+        const pipePosition = pipe.offsetLeft;
+        const marioPosition = getComputedStyle(mario).bottom;
+        const cloudPosition = cloud.offsetLeft;
         pipe.style.animation = 'none';
         pipe.style.left = `${pipePosition}px`;
-
+        mario.style.bottom = marioPosition;
+        mario.classList.remove('jump');
         mario.style.animation = 'none';
-        mario.style.bottom = `${marioPosition}px`;
-
         mario.src = 'assets/imgs/game-over.png';
         mario.style.width = '70px';
         mario.style.marginLeft = '35px';
-
-        cloud.style.animation = 'cloud 20s infinite linear';
+        cloud.style.animation = 'none';
         cloud.style.left = `${cloudPosition}px`;
-
         gameOver.style.visibility = 'visible';
-
-        clearInterval(loop);
+        restartButton.focus();
     }
-}, 10);
-
-const restart = () => {
-
-    gameOver.style.visibility = 'hidden';
-
-    pipe.style.animation = 'pipe-animations 1.5s infinite linear';
-    pipe.style.left = ``;
-
-    mario.src = 'assets/imgs/mario.gif';
-    mario.style.width = '130px';
-    mario.style.bottom = '0px';
-    mario.style.marginLeft = '';
-    mario.style.animation = '';
-
-    cloud.style.left = ``;
-
-    const loop = setInterval(() => {
-
-        const pipePosition = pipe.offsetLeft;
-        const marioPosition = +window.getComputedStyle(mario).bottom.replace('px', '');
-        const cloudPosition = +window.getComputedStyle(cloud).left.replace('px', '');
-    
-        if (pipePosition <= 100 && pipePosition > 0 && marioPosition < 60) {
-    
-            pipe.style.animation = 'none';
-            pipe.style.left = `${pipePosition}px`;
-    
-            mario.style.animation = 'none';
-            mario.style.bottom = `${marioPosition}px`;
-    
-            mario.src = 'assets/imgs/game-over.png';
-            mario.style.width = '70px';
-            mario.style.marginLeft = '35px';
-    
-            cloud.style.animation = 'cloud 20s infinite linear';
-            cloud.style.left = `${cloudPosition}px`;
-    
-            gameOver.style.visibility = 'visible';
-    
-            clearInterval(loop);
-        }
-    }, 10);
 }
 
-document.addEventListener('keydown', jump);
-document.addEventListener('touchstart', jump);
+function restart() {
+    if (running) return;
+    stopTimers();
+    gameOver.style.visibility = 'hidden';
+    pipe.style.animation = '';
+    pipe.style.left = '';
+    mario.src = 'assets/imgs/mario.gif';
+    mario.classList.remove('jump');
+    mario.style.width = '';
+    mario.style.bottom = '';
+    mario.style.marginLeft = '';
+    mario.style.animation = '';
+    cloud.style.left = '';
+    cloud.style.animation = '';
+    running = true;
+    loop = setInterval(tick, 10);
+}
 
+document.addEventListener('keydown', (event) => {
+    if (!running || event.repeat || ![' ', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    jump();
+});
+document.querySelector('.game-board').addEventListener('pointerdown', jump);
 restartButton.addEventListener('click', restart);
+restart();

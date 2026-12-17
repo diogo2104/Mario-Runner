@@ -25,3 +25,5 @@ jobs:
           persist-credentials: false
       - name: Check JavaScript syntax
         run: node --check script.js
+      - name: Run game regression tests
+        run: node --test tests/game.test.mjs
