@@ -1,5 +1,11 @@
 # Mario Runner
 
+**Resumo técnico:** Estudo de JavaScript, eventos, DOM e animação.
+
+**Para revisão de código:** [Arquitetura](docs/architecture-overview.md) · [Segurança](SECURITY.md) · [Revisão em andamento](https://github.com/diogo2104/Mario-Runner/pull/2) · [CI](https://github.com/diogo2104/Mario-Runner/actions)
+
+**Validação (17/12/2026):** A revisão inclui testes de regressão; falta validar em navegador e dispositivo real. As alterações do PR não equivalem a uma versão homologada.
+
 Jogo de navegador inspirado em jogos clássicos de plataforma, desenvolvido para praticar manipulação do DOM, eventos e animações.
 
 ## Funcionalidades
